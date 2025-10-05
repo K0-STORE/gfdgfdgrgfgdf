@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Numzer Quizs — 100 Levels (EN/AR/KU)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f1724; --bg2:#0f2540; --accent:#18a0fb; --accent2:#7b61ff;
+      --glass: rgba(255,255,255,0.06);
+      --success:#22c55e; --danger:#ef4444; --text:#e6eef8;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',sans-serif;margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--text);display:flex;align-items:center;justify-content:center;padding:28px}
+    .app{width:100%;max-width:980px;border-radius:16px;padding:18px;backdrop-filter:blur(6px);background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));box-shadow:0 10px 40px rgba(2,6,23,0.6);}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:20px;box-shadow:0 6px 20px rgba(123,97,255,0.25)}
+    h1{font-size:20px;margin:0}
+    .controls{display:flex;gap:10px;align-items:center}
+    select,button{padding:8px 12px;border-radius:10px;border:none;font-weight:600}
+    .lang{background:rgba(255,255,255,0.03);color:var(--text)}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    .panel{background:var(--glass);padding:18px;border-radius:12px}
+    .question-area{min-height:220px;display:flex;flex-direction:column;gap:14px}
+    .q-title{font-size:18px;font-weight:600}
+    .q-meta{display:flex;gap:12px;align-items:center;font-size:13px;color:rgba(230,238,248,0.7)}
+    .choices{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+    .choice{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:10px;transition:all .18s}
+    .choice:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .choice.correct{border-color:rgba(34,197,94,0.7);box-shadow:0 6px 25px rgba(34,197,94,0.08)}
+    .choice.wrong{border-color:rgba(239,68,68,0.7);opacity:0.9}
+    .rightcol{display:flex;flex-direction:column;gap:12px}
+    .progress{height:12px;background:rgba(255,255,255,0.05);border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+    .stats{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+    .small{font-size:13px;color:rgba(230,238,248,0.75)}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+    .controls-bottom{display:flex;gap:10px}
+    .hint{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;border:1px dashed rgba(255,255,255,0.03)}
+    .badge{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03)}
+    .center{display:flex;align-items:center;justify-content:center}
+    .big{font-size:22px;font-weight:700}
+    .rtl{direction:rtl;text-align:right}
+    /* responsive */
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}.rightcol{order:2}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">MQ</div>
+        <div>
+          <h1 id="title">Mystero Quizs</h1>
+          <div class="small" id="subtitle">Progressive level-based multilingual quiz</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="langSel" class="lang" title="Language"></select>
+        <button id="resetBtn" class="btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="question-area" id="questionArea">
+          <!-- question injected -->
+        </div>
+
+        <div class="footer">
+          <div class="controls-bottom">
+            <div class="hint" id="hintBox"></div>
+          </div>
+          <div class="small">
+            <span id="livesBox"></span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <span id="timerBox"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rightcol">
+        <div class="panel">
+          <div class="stats">
+            <div><div class="small">Level</div><div class="big" id="levelNum">1</div></div>
+            <div style="text-align:right"><div class="small">Score</div><div class="big" id="scoreNum">0</div></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">Progress</div>
+            <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px"><div class="small" id="levelsSeen">1 / 100</div><div class="small" id="best">Best: 0</div></div>
+          </div>
+
+        </div>
+
+        <div class="panel">
+          <div class="small">Levels Overview</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:240px;overflow:auto" id="levelsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ------------------- Localization -------------------
+    const LOCALES = {
+      en: { name:'English', dir:'ltr', strings: {
+        play:'Play', reset:'Reset Progress', level:'Level', score:'Score', lives:'Lives', time:'Time', hint:'Hint', next:'Next', finish:'Finish', confirmReset:'Are you sure you want to reset all progress?'
+      }},
+      ar: { name:'العربية', dir:'rtl', strings: {
+        play:'ابدأ', reset:'إعادة التقدم', level:'المستوى', score:'النقاط', lives:'الحياة', time:'الوقت', hint:'تلميح', next:'التالي', finish:'إنهاء', confirmReset:'هل تريد مسح التقدم؟'
+      }},
+      ku: { name:'کوردی (سۆرانی)', dir:'rtl', strings: {
+        play:'دەستپێبکە', reset:'سڕینەوەی پێشڕەو', level:'ئاست', score:'نمرە', lives:'ژیاواز', time:'کات', hint:'ڕووخسان', next:'دواتر', finish:'تەواو', confirmReset:'دڵنیای لە سڕینەوەی هەموو پێشڕەو؟'
+      }}
+    };
+
+    // ------------------- Game state -------------------
+    const TOTAL_LEVELS = 100;
+    let lang = localStorage.getItem('zq_lang') || 'en';
+    let state = {
+      level: parseInt(localStorage.getItem('zq_level')||'1',10),
+      score: parseInt(localStorage.getItem('zq_score')||'0',10),
+      best: parseInt(localStorage.getItem('zq_best')||'0',10),
+      lives: parseInt(localStorage.getItem('zq_lives')||'3',10),
+      seen:SetFromStorage('zq_seen') || new Set([1])
+    };
+
+    function SetFromStorage(key){
+      try{const v=localStorage.getItem(key); if(!v) return null; return new Set(JSON.parse(v));}catch(e){return null}
+    }
+    function saveState(){
+      localStorage.setItem('zq_level', state.level);
+      localStorage.setItem('zq_score', state.score);
+      localStorage.setItem('zq_best', state.best);
+      localStorage.setItem('zq_lives', state.lives);
+      localStorage.setItem('zq_seen', JSON.stringify(Array.from(state.seen)));
+      localStorage.setItem('zq_lang', lang);
+    }
+
+    // ------------------- Question generator -------------------
+    // To provide 100 real, verifiable, and progressive questions we generate math / logic / sequences programmatically
+    function generateQuestion(level){
+      // Difficulty ramps with level
+      if(level <= 30) return generateArithmetic(level);
+      if(level <= 60) return generateMultiplication(level);
+      if(level <= 80) return generatePowers(level);
+      if(level <= 95) return generateSequence(level);
+      return generateMultiStep(level);
+    }
+
+    function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+
+    function shuffle(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+
+    function makeChoices(correct,spread=6){
+      const choices=new Set([correct]);
+      while(choices.size<4){
+        let delta = Math.max(1, Math.floor(Math.abs(correct)*0.15));
+        let c = correct + randInt(-spread,spread);
+        if(typeof correct==='number') c = Math.max(0, Math.round(c));
+        choices.add(c);
+      }
+      return shuffle(Array.from(choices));
+    }
+
+    function localizeText(key, params){
+      const s = LOCALES[lang].strings[key] || key; if(!params) return s;
+      return s.replace(/\{(.*?)\}/g,(m,g)=>params[g]||'');
+    }
+
+    function generateArithmetic(level){
+      const a = randInt(1,Math.min(10+level, 200));
+      const b = randInt(1,Math.min(5+Math.floor(level/2), 150));
+      const op = Math.random()<0.5?'+':'-';
+      const question = `${a} ${op} ${b} = ?`;
+      const correct = op==='+'? a+b : a-b;
+      return {text:question, correct, choices:makeChoices(correct, Math.max(5, Math.floor(level/8))), hint:'Try simple calculation'};
+    }
+
+    function generateMultiplication(level){
+      const a = randInt(2, Math.min(6+Math.floor(level/4), 40));
+      const b = randInt(2, Math.min(6+Math.floor(level/4), 40));
+      const correct = a*b;
+      return {text:`${a} × ${b} = ?`, correct, choices:makeChoices(correct, Math.max(10, Math.floor(level/6))), hint:'Multiply numbers'};
+    }
+
+    function generatePowers(level){
+      const base = randInt(2, Math.min(2+Math.floor((level-60)/5), 12));
+      const exp = randInt(2, Math.min(2+Math.floor((level-60)/6), 5));
+      const correct = Math.pow(base, exp);
+      return {text:`${base}^{${exp}} = ?`, correct, choices:makeChoices(correct, Math.max(20, Math.floor(level/5))), hint:'Calculate power'};
+    }
+
+    function generateSequence(level){
+      // arithmetic or geometric sequences
+      if(Math.random()<0.5){
+        const start = randInt(1,20);
+        const diff = randInt(1, Math.max(2, Math.floor(level/10)));
+        const terms = [start, start+diff, start+2*diff];
+        const correct = start+3*diff;
+        const text = `${terms.join(', ')} , ?`;
+        return {text:`Find next: ${text}`, correct, choices:makeChoices(correct, Math.max(10, Math.floor(level/5))), hint:'Look at the difference'};
+      } else {
+        const start = randInt(2,6);
+        const ratio = randInt(2, Math.min(4, Math.floor(level/20)+2));
+        const terms = [start, start*ratio, start*ratio*ratio];
+        const correct = start*Math.pow(ratio,3);
+        const text = `${terms.join(', ')} , ?`;
+        return {text:`Find next: ${text}`, correct, choices:makeChoices(correct, Math.max(20, Math.floor(level/4))), hint:'Multiply by constant'};
+      }
+    }
+
+    function generateMultiStep(level){
+      // combine two operations
+      const a = randInt(2, Math.min(10+level, 80));
+      const b = randInt(1, Math.min(8+Math.floor(level/2), 50));
+      const c = randInt(1, Math.min(6+Math.floor(level/3), 40));
+      const correct = (a + b) * c;
+      const text = `(${a} + ${b}) × ${c} = ?`;
+      return {text, correct, choices:makeChoices(correct, Math.max(30, Math.floor(level/3))), hint:'Perform parentheses first'};
+    }
+
+    // ------------------- UI rendering -------------------
+    const langSel = document.getElementById('langSel');
+    Object.keys(LOCALES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=LOCALES[k].name; if(k===lang) o.selected=true; langSel.appendChild(o)});
+    langSel.addEventListener('change',()=>{lang=langSel.value; localStorage.setItem('zq_lang',lang); applyLocale(); render();});
+
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      if(confirm(LOCALES[lang].strings.confirmReset)){
+        localStorage.clear(); location.reload();
+      }
+    });
+
+    function applyLocale(){
+      const root = document.getElementById('app');
+      root.dir = LOCALES[lang].dir;
+      if(LOCALES[lang].dir==='rtl') root.classList.add('rtl'); else root.classList.remove('rtl');
+      document.getElementById('title').textContent = (lang==='ku' ? 'زۆر quiz — ١٠٠ ئاست' : (lang==='ar' ? 'زور كوِيز — ١٠٠ مستوى' : 'Zor Quiz — 100 Levels'));
+      document.getElementById('subtitle').textContent = (lang==='ku' ? 'لێدوانی ڕوون و چیرۆک' : (lang==='ar' ? 'اختبار متعدد المستويات' : 'Progressive level-based multilingual quiz'));
+      document.getElementById('resetBtn').textContent = LOCALES[lang].strings.reset;
+    }
+
+    // build levels grid
+    function buildLevelsGrid(){
+      const grid = document.getElementById('levelsGrid'); grid.innerHTML='';
+      for(let i=1;i<=TOTAL_LEVELS;i++){
+        const el = document.createElement('div');
+        el.textContent=i; el.style.padding='8px 10px'; el.style.borderRadius='8px'; el.style.minWidth='40px'; el.style.textAlign='center'; el.style.cursor='pointer';
+        if(state.seen.has(i)) { el.style.background='linear-gradient(90deg,var(--accent),var(--accent2))'; el.style.color='white'; }
+        else { el.style.background='rgba(255,255,255,0.02)'; el.style.color='rgba(230,238,248,0.7)'; }
+        if(i===state.level) el.style.boxShadow='0 8px 30px rgba(24,160,251,0.18)';
+        el.onclick = ()=>{ state.level=i; render(); saveState(); };
+        grid.appendChild(el);
+      }
+    }
+
+    let currentQuestion = null;
+    let correctIndex = null;
+    let timerInterval = null;
+    let timeLeft = 0;
+
+    function render(){
+      applyLocale(); buildLevelsGrid();
+      document.getElementById('levelNum').textContent = state.level;
+      document.getElementById('scoreNum').textContent = state.score;
+      document.getElementById('best').textContent = 'Best: '+state.best;
+      document.getElementById('levelsSeen').textContent = `${state.seen.size} / ${TOTAL_LEVELS}`;
+      const prog = Math.round((state.level-1)/(TOTAL_LEVELS-1)*100);
+      document.getElementById('progBar').style.width = prog + '%';
+      // question
+      currentQuestion = generateQuestion(state.level);
+      const qa = document.getElementById('questionArea'); qa.innerHTML='';
+      const qTitle = document.createElement('div'); qTitle.className='q-title'; qTitle.innerHTML = escapeHtml(currentQuestion.text);
+      const qMeta = document.createElement('div'); qMeta.className='q-meta'; qMeta.innerHTML = `${LOCALES[lang].strings.level || 'Level'} ${state.level} • ${TOTAL_LEVELS}`;
+      qa.appendChild(qTitle); qa.appendChild(qMeta);
+      // choices
+      const choicesWrap = document.createElement('div'); choicesWrap.className='choices';
+      const choices = currentQuestion.choices;
+      // ensure one is correct
+      correctIndex = choices.indexOf(currentQuestion.correct);
+      for(let i=0;i<choices.length;i++){
+        const c = document.createElement('div'); c.className='choice'; c.tabIndex=0; c.dataset.index=i; c.innerHTML=`<div>${formatChoice(choices[i])}</div>`;
+        c.addEventListener('click', ()=> selectChoice(i, c));
+        c.addEventListener('keydown', (e)=>{ if(e.key==='Enter') selectChoice(i,c); });
+        choicesWrap.appendChild(c);
+      }
+      qa.appendChild(choicesWrap);
+      // hint
+      document.getElementById('hintBox').textContent = (LOCALES[lang].strings.hint + ': ' + currentQuestion.hint) || '';
+
+      // lives & timer
+      document.getElementById('livesBox').textContent = `${LOCALES[lang].strings.lives || 'Lives'}: ${state.lives}`;
+      startTimer(30 + Math.floor(state.level/4));
+      saveState();
+    }
+
+    function formatChoice(c){
+      if(typeof c==='number') return c.toString();
+      return c;
+    }
+
+    function selectChoice(i, el){
+      if(timerInterval) { clearInterval(timerInterval); timerInterval=null; }
+      const choicesEls = document.querySelectorAll('.choice');
+      choicesEls.forEach(x=>x.style.pointerEvents='none');
+      if(i===correctIndex){
+        el.classList.add('correct');
+        state.score += 10 + Math.floor(state.level/5);
+        state.seen.add(state.level);
+        state.best = Math.max(state.best, state.score);
+        // advance after short delay
+        setTimeout(()=>{ nextLevel(true); }, 900);
+      } else {
+        el.classList.add('wrong');
+        // reveal correct
+        choicesEls[correctIndex].classList.add('correct');
+        state.lives -=1;
+        if(state.lives<=0) { // game over -> reset some progress but keep best
+          setTimeout(()=>{ alert((lang==='ar'? 'انتهت محاولاتك' : (lang==='ku'? 'هەموو هەوڵەکان کۆتاییە' : 'Game over')) + '.'); resetAfterGameOver(); }, 900);
+        } else {
+          setTimeout(()=>{ nextLevel(false); }, 1100);
+        }
+      }
+      saveState(); renderSidebar();
+    }
+
+    function nextLevel(success){
+      if(success){ if(state.level < TOTAL_LEVELS) state.level +=1; else { alert((lang==='ar'? 'أكملت كل المستويات!' : (lang==='ku'? 'تکایە پیرۆز' : 'You finished all levels!'))); }}
+      else { if(state.level < TOTAL_LEVELS) state.level +=1; }
+      state.seen.add(state.level);
+      saveState(); render();
+    }
+
+    function resetAfterGameOver(){
+      state.score = 0; state.level = 1; state.lives = 3; state.seen = new Set([1]); saveState(); render();
+    }
+
+    function renderSidebar(){
+      document.getElementById('scoreNum').textContent = state.score;
+      document.getElementById('levelNum').textContent = state.level;
+      document.getElementById('livesBox').textContent = `${LOCALES[lang].strings.lives}: ${state.lives}`;
+    }
+
+    function startTimer(seconds){
+      if(timerInterval) clearInterval(timerInterval);
+      timeLeft = seconds;
+      updateTimerBox();
+      timerInterval = setInterval(()=>{
+        timeLeft--; updateTimerBox(); if(timeLeft<=0){clearInterval(timerInterval); timerInterval=null; onTimeUp();}
+      },1000);
+    }
+    function updateTimerBox(){ document.getElementById('timerBox').textContent = `${LOCALES[lang].strings.time}: ${timeLeft}s`; }
+    function onTimeUp(){ // treat as wrong
+      const choicesEls = document.querySelectorAll('.choice'); if(choicesEls[correctIndex]) choicesEls[correctIndex].classList.add('correct');
+      state.lives -=1; if(state.lives<=0){ setTimeout(()=>{ alert((lang==='ar'? 'انتهت المدة و انتهت محاولاتك' : (lang==='ku'? 'کات تەکەم و هەوڵەکان کۆتاییان' : 'Time up — game over'))); resetAfterGameOver(); },900);} else { setTimeout(()=>{ state.level +=1; state.seen.add(state.level); render(); },900); }
+      saveState(); renderSidebar();
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+    // initial render
+    render();
+
+    // small UX: keyboard navigation for next/skip
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowRight'){ state.level = Math.min(TOTAL_LEVELS, state.level+1); state.seen.add(state.level); saveState(); render(); }
+      if(e.key==='ArrowLeft'){ state.level = Math.max(1, state.level-1); saveState(); render(); }
+    });
+
+  </script>
+</body>
+</html>
